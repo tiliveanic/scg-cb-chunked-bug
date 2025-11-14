@@ -1,0 +1,55 @@
+spring:
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 5000
+        response-timeout: 70000
+        pool:
+          type: fixed
+          max-connections: 3
+          acquire-timeout: 100
+          metrics: true
+          max-idle-time: 70001
+          max-life-time: 120000
+          eviction-interval: 60000
+        compression: true
+        max-initial-line-length: 10000
+        max-header-size: 32768
+      routes:
+        - id: bin
+          predicates:
+            - 'Path=/bin/{*segmentb}'
+          uri: 'http://httpbin.org:80'
+          filters:
+            - 'SetPath={segmentb}'
+        - id: cbroute
+          predicates:
+            - 'Path=/chunked/delayed'
+          uri: 'http://localhost:8090'
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: lfs-cb
+                fallbackUri: 'forward:/fallback'
+                statusCodes: '500'
+        - id: cbfallback
+          predicates:
+            - 'Path=/fallback'
+          uri: 'http://localhost:8090'
+          filters:
+            - 'SetPath=/one'
+logging:
+  level:
+    root: INFO
+    org:
+      springframework.cloud.gateway: DEBUG
+      springframework.http.server.reactive: DEBUG
+      springframework.web.reactive: DEBUG
+      springframework.boot.autoconfigure.web: DEBUG
+      springframework:
+        cloud:
+          gateway:
+            filter:
+              headers:
+                observation: INFO
+#    reactor.netty: DEBUG

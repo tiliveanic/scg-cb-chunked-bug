@@ -1,0 +1,28 @@
+{
+  "mappings": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "/one"
+      },
+      "response": {
+        "status": 200,
+        "body": "one"
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "/chunked/delayed"
+      },
+      "response": {
+        "status": 500,
+        "body": "Hello world!",
+        "chunkedDribbleDelay": {
+          "numberOfChunks": 5,
+          "totalDuration": 1000
+        }
+      }
+    }
+  ]
+}
